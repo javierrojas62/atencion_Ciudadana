@@ -175,8 +175,9 @@ Todas las tablas tienen Row Level Security. La clave pública que está en la ap
 - Perfiles: cada uno ve el suyo; el admin ve y edita los de vecinos y operarios.
 - Reclamos:
   - el vecino crea reclamos a su nombre, ve **solo los suyos**, y edita o elimina **solo los suyos que están pendientes**;
-  - el operario ve los reclamos y resuelve los pendientes;
+  - el operario ve y resuelve **solo los reclamos asignados a él** y los sin asignar de sus zonas (ver la sección de asignación por zonas);
   - el admin los ve para el dashboard.
+- Zonas (`operario_barrios`): el admin las ve, asigna y quita; cada operario ve solo las suyas.
 - Storage (bucket `reclamos`): cada usuario sube y borra fotos solo en su carpeta `<id_usuario>/`; las fotos se pueden ver con su URL.
 - Alta de operarios: solo el admin, mediante la función `admin_autorizar_operario`.
 
