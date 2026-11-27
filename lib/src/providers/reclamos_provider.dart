@@ -241,6 +241,27 @@ class ReclamosProvider {
   }
 
   // ---------------------------------------------------------------------
+  // OPERARIO: ZONAS
+  // ---------------------------------------------------------------------
+
+  // Nombres de los barrios que atiende el operario, ordenados.
+  // RLS ya le deja ver solo sus filas, pero filtro igual para que se entienda.
+  Future<List<String>> misZonas() async {
+    final operarioId = _supabase.auth.currentUser!.id;
+
+    final datos = await _supabase
+        .from('operario_barrios')
+        .select('barrios(nombre)')
+        .eq('operario_id', operarioId);
+
+    final nombres = datos
+        .map((z) => z['barrios']['nombre'] as String)
+        .toList();
+    nombres.sort();
+    return nombres;
+  }
+
+  // ---------------------------------------------------------------------
   // FOTOS
   // ---------------------------------------------------------------------
 

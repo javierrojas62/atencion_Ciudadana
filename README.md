@@ -184,6 +184,17 @@ Cuando RLS bloquea un update o delete, Supabase no da error: devuelve 0 filas. P
 
 ---
 
+## 🗺️ Asignación de operarios por zonas
+
+- **El admin asigna las zonas:** desde la pestaña Usuarios, en cada operario, elige qué barrios atiende (tabla `operario_barrios`).
+- **La base asigna el reclamo sola:** al crear un reclamo, un trigger completa `asignado_a` con el operario activo de ese barrio que tiene menos reclamos pendientes. La app no hace nada para esto.
+- **Cada operario ve solo lo suyo:** las políticas RLS hacen que vea y resuelva únicamente los reclamos asignados a él. Por eso las pantallas del operario no tienen filtros nuevos.
+- **Reclamos sin asignar:** si el barrio no tenía operario cuando se creó el reclamo, queda sin asignar y lo ven los operarios de esa zona.
+
+El operario ve sus zonas en una tarjeta arriba de la lista de barrios.
+
+---
+
 ## 🔁 Gestión de datos (CRUD) del Reclamo
 
 El reclamo es la entidad principal. Todas las operaciones están en [`reclamos_provider.dart`](lib/src/providers/reclamos_provider.dart).
@@ -269,7 +280,6 @@ flutter run
 - Notificaciones push al vecino cuando su reclamo se resuelve.
 - Elegir la foto desde la galería además de la cámara.
 - Mapa general con todos los reclamos y su estado.
-- Asignación de operarios por zona.
 - Caché para usar la app sin conexión.
 - Panel web separado para la municipalidad.
 

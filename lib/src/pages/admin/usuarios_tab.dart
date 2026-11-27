@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:atencion_ciudadana/src/models/usuario_model.dart';
 import 'package:atencion_ciudadana/src/pages/admin/usuario_form_dialog.dart';
+import 'package:atencion_ciudadana/src/pages/admin/zonas_dialog.dart';
 import 'package:atencion_ciudadana/src/providers/admin_provider.dart';
 import 'package:atencion_ciudadana/src/widgets/ancho_maximo.dart';
 
@@ -51,6 +52,16 @@ class _UsuariosTabState extends State<UsuariosTab> {
       _avisar('Cambios guardados');
       _recargar();
     }
+  }
+
+  // Solo para operarios: elegir qué barrios atiende
+  Future<void> _zonas(UsuarioModel operario) async {
+    final guardado = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ZonasDialog(operario: operario),
+    );
+    if (guardado == true) _avisar('Zonas guardadas');
   }
 
   Future<void> _cambiarEstado(UsuarioModel usuario, bool activo) async {
@@ -192,10 +203,16 @@ class _UsuariosTabState extends State<UsuariosTab> {
                       ),
                     ),
                     DataCell(
-                      IconButton(
-                        tooltip: 'Editar',
-                        icon: const Icon(Icons.edit),
-                        onPressed: () => _editar(u),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (u.rol == 'operario') _crearBotonZonas(u),
+                          IconButton(
+                            tooltip: 'Editar',
+                            icon: const Icon(Icons.edit),
+                            onPressed: () => _editar(u),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -271,6 +288,7 @@ class _UsuariosTabState extends State<UsuariosTab> {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (usuario.rol == 'operario') _crearBotonZonas(usuario),
             IconButton(
               tooltip: 'Editar',
               icon: const Icon(Icons.edit),
@@ -283,6 +301,15 @@ class _UsuariosTabState extends State<UsuariosTab> {
           ],
         ),
       ),
+    );
+  }
+
+  // Lo uso en la tabla y en la tarjeta
+  Widget _crearBotonZonas(UsuarioModel operario) {
+    return IconButton(
+      tooltip: 'Zonas',
+      icon: const Icon(Icons.map),
+      onPressed: () => _zonas(operario),
     );
   }
 

@@ -18,14 +18,19 @@ class _OperarioPageState extends State<OperarioPage> {
   late Future<List<BarrioPendientesModel>> _barrios =
       reclamosProvider.barriosConPendientes();
 
+  // Nombres de los barrios que atiende (los asigna el admin)
+  late Future<List<String>> _zonas = reclamosProvider.misZonas();
+
   // ===== LLAMADAS Y ACCIONES =====
   // Vuelve a pedir los datos (al deslizar hacia abajo o al volver
-  // de un barrio, porque puede haber resuelto reclamos)
+  // de un barrio, porque puede haber resuelto reclamos).
+  // Recargo también las zonas, por si el admin se las cambió.
   Future<void> _recargar() async {
     setState(() {
       _barrios = reclamosProvider.barriosConPendientes();
+      _zonas = reclamosProvider.misZonas();
     });
-    await _barrios;
+    await Future.wait([_barrios, _zonas]);
   }
 
   // ===== BUILD =====
@@ -46,7 +51,7 @@ class _OperarioPageState extends State<OperarioPage> {
     return FutureBuilder<List<BarrioPendientesModel>>(
       future: _barrios,
       builder: (context, snapshot) {
-        final List<Widget> items = [_crearEncabezado()];
+        final List<Widget> items = [_crearEncabezado(), _crearZonas()];
 
         if (snapshot.hasError) {
           items.add(
@@ -101,6 +106,35 @@ class _OperarioPageState extends State<OperarioPage> {
           ),
         ],
       ),
+    );
+  }
+
+  // Card chica con los barrios que atiende. No filtro nada acá:
+  // la base (RLS) ya le muestra solo los reclamos que le corresponden.
+  Widget _crearZonas() {
+    return FutureBuilder<List<String>>(
+      future: _zonas,
+      builder: (context, snapshot) {
+        // Mientras carga o si falló no muestro la card: no es lo principal
+        if (!snapshot.hasData) return const SizedBox.shrink();
+
+        final zonas = snapshot.data!;
+        final texto = zonas.isEmpty
+            ? 'Todavía no tenés zonas asignadas: ves los reclamos sin asignar.'
+            : 'Tus zonas: ${zonas.join(', ')}';
+
+        return Card(
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: ListTile(
+            dense: true,
+            leading: Icon(
+              Icons.map,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: Text(texto),
+          ),
+        );
+      },
     );
   }
 

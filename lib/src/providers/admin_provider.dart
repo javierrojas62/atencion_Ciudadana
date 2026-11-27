@@ -228,6 +228,44 @@ class AdminProvider {
   }
 
   // ---------------------------------------------------------------------
+  // ZONAS DE OPERARIOS
+  // Cada operario atiende algunos barrios (tabla operario_barrios).
+  // La base usa esas zonas para asignarle solo los reclamos nuevos.
+  // ---------------------------------------------------------------------
+
+  // Ids de los barrios que atiende el operario
+  Future<List<int>> zonasDeOperario(String operarioId) async {
+    final datos = await _supabase
+        .from('operario_barrios')
+        .select('barrio_id')
+        .eq('operario_id', operarioId);
+
+    return datos.map((z) => z['barrio_id'] as int).toList();
+  }
+
+  // Reemplaza las zonas del operario: borro las que tenía y cargo las
+  // nuevas. Así no tengo que calcular cuáles se agregaron y cuáles se sacaron.
+  Future<void> guardarZonas(String operarioId, List<int> barrioIds) async {
+    try {
+      await _supabase
+          .from('operario_barrios')
+          .delete()
+          .eq('operario_id', operarioId);
+
+      // Sin barrios marcados no hay nada que insertar
+      if (barrioIds.isNotEmpty) {
+        await _supabase.from('operario_barrios').insert(
+          barrioIds
+              .map((id) => {'operario_id': operarioId, 'barrio_id': id})
+              .toList(),
+        );
+      }
+    } catch (_) {
+      throw AdminException('No se pudieron guardar las zonas.');
+    }
+  }
+
+  // ---------------------------------------------------------------------
   // MENSAJES DE ERROR
   // ---------------------------------------------------------------------
 
