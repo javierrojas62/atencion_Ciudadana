@@ -50,11 +50,13 @@ class AdminProvider {
   // ---------------------------------------------------------------------
 
   Future<List<UsuarioModel>> usuarios() async {
+    // perfiles y barrios ahora también se unen por operario_barrios:
+    // nombro la relación para que Supabase use el barrio del vecino
     final datos = await _supabase
         .from('perfiles')
         .select(
           'id, email, nombre, apellido, rol, activo, barrio_id, parcela, '
-          'barrios(nombre)',
+          'barrios!perfiles_barrio_id_fkey(nombre)',
         )
         .neq('rol', 'admin')
         .order('apellido');
