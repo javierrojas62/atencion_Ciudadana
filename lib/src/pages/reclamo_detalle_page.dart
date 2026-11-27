@@ -36,8 +36,9 @@ class _ReclamoDetallePageState extends State<ReclamoDetallePage> {
   }
 
   // ===== LLAMADAS Y ACCIONES =====
+  // Deja elegir entre cámara o galería (ver utils/foto_util.dart)
   Future<void> _tomarFoto() async {
-    final foto = await tomarFotoConPermiso(
+    final foto = await elegirFoto(
       context,
       motivo: 'Necesitamos la cámara para sacar la foto del arreglo',
     );
@@ -124,7 +125,7 @@ class _ReclamoDetallePageState extends State<ReclamoDetallePage> {
           VistaFoto(
             foto: _fotoArreglo,
             onTomarFoto: _tomarFoto,
-            texto: 'Tocá para sacar la foto del arreglo',
+            texto: 'Tocá para agregar la foto del arreglo',
           ),
           const SizedBox(height: 16),
           _crearObservacion(),

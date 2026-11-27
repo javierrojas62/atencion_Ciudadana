@@ -1,8 +1,54 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'package:atencion_ciudadana/src/services/camara_service.dart';
+
+// Muestra un menú para elegir de dónde sacar la foto: cámara o galería.
+// Devuelve los bytes de la foto, o null si canceló.
+Future<Uint8List?> elegirFoto(
+  BuildContext context, {
+  String motivo = 'Necesitamos la cámara para sacar la foto',
+}) async {
+  final origen = await showModalBottomSheet<ImageSource>(
+    context: context,
+    builder: (sheetContext) {
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('Sacar una foto'),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Elegir de la galería'),
+              onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+
+  // Cerró el menú sin elegir nada
+  if (origen == null || !context.mounted) return null;
+
+  // La cámara sí necesita permiso, así que reuso la función de abajo
+  if (origen == ImageSource.camera) {
+    return tomarFotoConPermiso(context, motivo: motivo);
+  }
+
+  final foto = await camaraService.elegirDeGaleria();
+
+  // Si canceló la galería no hago nada
+  if (foto == null) return null;
+
+  return foto.readAsBytes();
+}
 
 // Pide el permiso de cámara y, si lo da, saca la foto.
 // Devuelve los bytes de la foto, o null si no se pudo o canceló.

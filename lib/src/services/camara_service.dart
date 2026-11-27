@@ -34,6 +34,16 @@ class CamaraService {
     );
   }
 
+  // Abre la galería y devuelve la foto elegida, o null si canceló.
+  // No hace falta permiso: Android abre su propio selector de fotos.
+  Future<XFile?> elegirDeGaleria() async {
+    return _imagePicker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+      maxWidth: 1280,
+    );
+  }
+
   // Si el permiso quedó bloqueado, la única forma es desde los ajustes del celular
   Future<void> abrirAjustes() async {
     await openAppSettings();

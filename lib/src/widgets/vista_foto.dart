@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 // Recuadro para la foto: si todavía no hay foto muestra un botón para
-// sacarla, y si ya hay, la muestra con la opción de sacar otra.
+// agregarla, y si ya hay, la muestra con la opción de cambiarla.
 // Uso Image.memory (bytes) en lugar de Image.file.
 class VistaFoto extends StatelessWidget {
   final Uint8List? foto;
@@ -14,7 +14,7 @@ class VistaFoto extends StatelessWidget {
     super.key,
     required this.foto,
     required this.onTomarFoto,
-    this.texto = 'Tocá para sacar una foto',
+    this.texto = 'Tocá para agregar una foto',
   });
 
   @override
@@ -33,7 +33,7 @@ class VistaFoto extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.camera_alt, size: 50, color: colores.primary),
+                  Icon(Icons.add_a_photo, size: 50, color: colores.primary),
                   const SizedBox(height: 8),
                   Text(texto, style: TextStyle(color: colores.primary)),
                 ],
@@ -58,7 +58,7 @@ class VistaFoto extends StatelessWidget {
           TextButton.icon(
             onPressed: onTomarFoto,
             icon: const Icon(Icons.refresh),
-            label: const Text('Sacar otra'),
+            label: const Text('Cambiar foto'),
           ),
         ],
       ),

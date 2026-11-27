@@ -81,9 +81,9 @@ class _ReclamoPageState extends State<ReclamoPage> {
     }
   }
 
-  // Pide el permiso y, si lo da, abre la cámara (ver utils/foto_util.dart)
+  // Deja elegir entre cámara o galería (ver utils/foto_util.dart)
   Future<void> _tomarFoto() async {
-    final foto = await tomarFotoConPermiso(
+    final foto = await elegirFoto(
       context,
       motivo: 'Necesitamos la cámara para sacar la foto del problema',
     );
